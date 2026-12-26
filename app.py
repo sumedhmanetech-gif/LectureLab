@@ -409,6 +409,12 @@ with st.sidebar:
 
     st.caption("Choose counts before generating cards or a quiz.")
 
+workspace = st.sidebar.radio("Workspace", ["Quick study", "Long course"])
+if workspace == "Long course":
+    from course_ui import show_course
+    show_course(client, language, level)
+    st.stop()
+
 if st.session_state.notes is None:
     show_input_screen(client, level, language)
 else:

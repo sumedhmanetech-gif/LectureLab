@@ -110,3 +110,8 @@ Record a 60–90 second demo showing URL → notes → flashcards → quiz → u
 ## Limits
 
 Only public videos accessible to Gemini are supported. AI-generated study material and timestamps can be wrong, and elaborating short notes cannot recover lecture details omitted from those notes. Check important claims against the original lecture; study notes are not professional medical, legal, or financial advice. A missing YouTube thumbnail falls back to a text placeholder.
+
+## Long lectures and playlists
+Choose **Workspace → Long course**. Paste a lecture URL or read a playlist's order, then import captions. If YouTube blocks captions, upload an authorized `.srt`, `.vtt` or `.txt` transcript. Videos stay in import order; upload missing lectures in the intended order. Each transcript is split into bounded sections. Continue building processes 1, 3 or 5 sections at a time and skips finished work. Notes include detailed explanation, ELI5, illustrative coding walkthroughs and practice. Transcript mode cannot capture code shown only on screen.
+
+**Save resumable checkpoint** downloads the whole course and sources as JSON; restore it to continue later. **Download detailed notes** exports Markdown. Keep these files private if your source material is private. Cloud/session storage is temporary; this is not a background service. A 12-hour course requires many requests, not one instant summary. Playlist import reads at most 200 entries. See [LEARNING_GUIDE.md](LEARNING_GUIDE.md) for the saved teaching plan and limitations.

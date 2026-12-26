@@ -42,3 +42,8 @@ The release includes an empty `.env.example`, not `.env` or Streamlit secrets. S
 The GitHub repository is not itself a deployed website. Deploy on Streamlit Community Cloud, configure `GEMINI_API_KEY` in Secrets, and test the deployment separately. README contains the deployment instructions and an explicit undeployed status.
 
 An optional GitHub Actions workflow template was prepared separately. The current GitHub login lacks the workflow scope, so that optional file was excluded from the published repository rather than requesting broader account access.
+
+## Long-course upgrade
+Added transcript ingestion, metadata-only playlist import, bounded 14k-character sections, detailed/ELI5/coding/practice generation, failed-section resume, course ordering, portable JSON checkpoints and Markdown notes. Source-only captions cannot recover unseen screen code. Streamlit session storage is temporary; checkpoint download is required for durable user-controlled saves. Processing is incremental, not an unattended background job.
+
+Validation: 32 unittest checks pass, including synthetic 12-hour transcript preservation and request bounds, checkpoint roundtrip, failed-section preservation, duplicate import and workspace rendering. A synthetic transcript test does not establish real 12-hour YouTube availability, cost or latency. External caption/playlist availability varies; upload fallback is supplied.
