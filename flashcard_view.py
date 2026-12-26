@@ -36,7 +36,7 @@ _TEMPLATE = r'''<!doctype html>
 <html lang="en" data-theme="$theme"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:light;--ink:#242820;--front:#fff4c2;--back:#e4edcf;
+:root{color-scheme:only light;--ink:#242820;--front:#fff4c2;--back:#e4edcf;
 --border:#a99a66;--back-border:#8d9f72;--muted:#606553;--label:#6e5838;
 --fallback:#f5e8b0;--divider:#24282020;--shadow:#242820}
 :root[data-theme="dark"]{color-scheme:dark;--ink:#f2efe4;--front:#343024;

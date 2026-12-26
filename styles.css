@@ -1,5 +1,6 @@
 /* Colours follow Streamlit's selected Light/Dark/System appearance. */
 :root {
+    color-scheme: only light;
     --ink: #242820;
     --paper: #fffdf7;
     --accent: #c04727;
@@ -17,6 +18,7 @@
 }
 
 :root:has(.ll-theme-dark) {
+    color-scheme: dark;
     --ink: #f2efe4;
     --paper: #232a24;
     --accent-text: #ffad8f;
@@ -206,6 +208,7 @@ button:focus-visible {
 }
 /* Preserve the original dark-ink logo's contrast in either appearance. */
 [data-testid="stSidebar"] [data-testid="stImage"] {
+    color-scheme: only light;
     background: #f6f3eb;
     border-radius: 14px;
     padding: 10px;

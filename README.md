@@ -16,7 +16,7 @@ LectureLab turns a public YouTube lecture into a study kit: timestamped chapter 
 - Inspect each API attempt, its outcome, reported token usage, and request duration.
 - Start a new video to clear the current study kit.
 
-The interface uses a notebook grid, tactile buttons, and a custom logo. Choose Light, Dark, or System from **⋮ → Settings → Theme**. Light mode uses warm paper; dark mode uses charcoal and muted green. Flashcards follow the selected appearance, and switching appearance reuses the existing study kit without another AI call. The animated card supports keyboard activation and reduced-motion preferences. Thumbnail images come from YouTube and show the lecture, rather than a unique image for every question.
+The interface uses a notebook grid, tactile buttons, and a custom logo. Choose Light, Dark, or System from **⋮ → Theme**. Light mode uses warm paper; dark mode uses charcoal and muted green. Flashcards follow the selected appearance, and switching appearance reuses the existing study kit without another AI call. The animated card supports keyboard activation and reduced-motion preferences. Thumbnail images come from YouTube and show the lecture, rather than a unique image for every question.
 
 ## Run locally
 

@@ -387,7 +387,7 @@ with st.sidebar:
     else:
         st.title("🎓 LectureLab")
 
-    st.caption("Appearance: ⋮ → Settings → Theme → Light, Dark, or System")
+    st.caption("Appearance: ⋮ → Theme → Light, Dark, or System")
 
     language = st.selectbox(
         "Language",
