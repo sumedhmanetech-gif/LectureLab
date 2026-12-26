@@ -1,0 +1,112 @@
+<p align="center"><img src="assets/lecturelab-logo.png" width="420" alt="LectureLab"></p>
+
+# Watch once. Make it stick.
+
+LectureLab turns a public YouTube lecture into a study kit: timestamped chapter notes, revision flashcards, and a quiz graded by Python. It is built with Python, Streamlit, and the Google GenAI SDK.
+
+**Live app:** Not deployed yet. Run locally using the instructions below.
+
+## What you can do
+
+- Choose English, Hindi, or Hinglish and a beginner, intermediate, or advanced audience.
+- Generate a title, summary, chapter notes, and key-term definitions from a public lecture.
+- Request an ELI5 or detailed explanation of an individual chapter. Repeat viewing reuses that explanation within the session.
+- Generate 5–20 flashcards with a 3D reveal animation, lecture thumbnail, and previous/next navigation.
+- Generate a 3–15 question multiple-choice quiz. Answers start unselected; submission locks them and shows the score, correct answers, and explanations. Retake clears answers without another AI call.
+- Inspect each API attempt, its outcome, reported token usage, and request duration.
+- Start a new video to clear the current study kit.
+
+The interface uses warm paper colours, a notebook grid, tactile buttons, and a custom logo. The animated card supports keyboard activation and reduced-motion preferences. Thumbnail images come from YouTube and show the lecture, rather than a unique image for every question.
+
+## Run locally
+
+Use Python 3.12 or later. The final local review was performed with Python 3.15.0.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+```
+
+On Windows, activate with `.venv\Scripts\activate` instead.
+
+Edit `.env` locally:
+
+```text
+GEMINI_API_KEY=your_key_here
+```
+
+Never commit the actual key. `.env`, virtual environments, and Streamlit secrets are ignored by Git.
+
+```bash
+python -m streamlit run app.py
+```
+
+Open the Local URL printed by Streamlit. Keep its terminal running. The VS Code “Run Python File” button does not launch the Streamlit server.
+
+## How it works
+
+```text
+YouTube URL → validate host and video ID → Gemini video call → structured notes
+                                                                  ├→ flashcards
+                                                                  ├→ quiz → Python grades answers
+                                                                  └→ ELI5 / detailed explanations
+```
+
+Only note generation sends the video. Follow-up features use the saved notes. Results live in Streamlit Session State; refreshing the browser, disconnecting the session, restarting the server, or selecting New video can clear them. There is no database or permanent library.
+
+`config.py` selects `gemini-3.5-flash-lite`, a model used successfully during development. Model availability and account limits can change; update `MODEL` to a model supporting video input and structured output if necessary. The original course brief specified a different model; the implementation switched after overload errors.
+
+Video requests have a 180-second timeout and are not automatically retried. Text requests have a 45-second timeout per attempt and retry once, after a three-second pause, only on HTTP 503. Generation speed depends on Google service demand and video complexity; no response time is guaranteed.
+
+The Usage table counts attempts, including failures. Missing usage is marked as unknown and excluded from token totals. The practice cost estimate uses the brief's assumed rates of 0.001/input token and 0.002/output token in **fictional units**; it is not Gemini pricing or a billing statement. Unknown usage and thinking/caching charges may not be represented.
+
+## Project files
+
+| File | Responsibility |
+|---|---|
+| `app.py` | Streamlit screens, state, and controls |
+| `gemini_client.py` | API access, structured-output validation, retry limits, and usage |
+| `helpers.py` | URL validation, question checks, grading, error messages, totals |
+| `config.py` | Model, language/level choices, prompts, JSON schemas |
+| `flashcard_view.py` | Browser-side animated card; no API call when flipping |
+| `styles.css` | Study-desk visual theme |
+| `.streamlit/config.toml` | Native Streamlit theme |
+| `assets/lecturelab-logo.png` | Original generated app logo |
+| `tests/` | Offline unit tests and Streamlit interaction tests |
+| `test_connection.py` | Optional live text connection diagnostic |
+| `list_models.py` | Optional model catalogue diagnostic |
+
+## Test
+
+The automated suite uses simulated AI responses and needs no API key or network access:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+It covers supported/invalid URLs, malformed quiz questions, skipped answers, error handling, JSON validation, bounded retries, cloud-secret loading, HTML escaping, card wraparound, quiz submission/retake, explanation caching, and full state reset. The flashcard's actual reveal/return interaction was also checked in Chrome. Mocked tests cannot verify Gemini's current availability or factual accuracy.
+
+For an optional live text test, configure your key and run:
+
+```bash
+python test_connection.py
+```
+
+## Deploy on Streamlit Community Cloud
+
+1. Push this repository to your GitHub account.
+2. Create a Streamlit Community Cloud app using this repository, branch `main`, and entrypoint `app.py`.
+3. In the app's Secrets settings, add `GEMINI_API_KEY = "your_key_here"`.
+4. Deploy, test a public lecture, then replace the Live app status at the top of this README with the actual URL.
+
+No `.env` file needs to be uploaded to GitHub. The client reads Streamlit Secrets when no environment key is configured. A public deployment uses the owner's API quota; keep an eye on usage and access settings.
+
+## Before a certificate submission
+
+Record a 60–90 second demo showing URL → notes → flashcards → quiz → usage, and include the actual repository, deployed app, and demo links. This repository was developed with AI-assisted coding, explanations, and review; check the course's AI-assistance rules before submitting it for certification.
+
+## Limits
+
+Only public videos accessible to Gemini are supported. AI-generated study material and timestamps can be wrong, and elaborating short notes cannot recover lecture details omitted from those notes. Check important claims against the original lecture; study notes are not professional medical, legal, or financial advice. A missing YouTube thumbnail falls back to a text placeholder.

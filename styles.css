@@ -1,0 +1,179 @@
+:root {
+    --ink: #242820;
+    --paper: #fffdf7;
+    --accent: #d95532;
+    --line: #d8d5c8;
+    --spring: cubic-bezier(.22, 1.3, .36, 1);
+}
+
+/* A faint notebook grid */
+.stApp {
+    background-color: #f6f3eb;
+    background-image:
+        linear-gradient(#454a3210 1px, transparent 1px),
+        linear-gradient(90deg, #454a3210 1px, transparent 1px);
+    background-size: 32px 32px;
+}
+
+[data-testid="stHeader"] {
+    background: #f6f3ebed;
+}
+
+[data-testid="stSidebar"] {
+    background: #ede9de;
+    border-right: 1px solid var(--line);
+}
+
+h1, h2, h3 {
+    color: var(--ink);
+    letter-spacing: -0.045em;
+}
+
+/* Intro */
+.lab-intro {
+    position: relative;
+    padding: 24px 0 36px;
+    max-width: 920px;
+}
+
+.lab-label {
+    display: inline-block;
+    padding: 7px 12px;
+    border: 1px solid var(--ink);
+    border-radius: 6px;
+    font: 700 11px monospace;
+    letter-spacing: .12em;
+    background: #e2ebc8;
+}
+
+.lab-intro h1 {
+    font-size: clamp(2.7rem, 6vw, 5rem);
+    line-height: 1.04;
+    margin: 22px 0 18px;
+}
+
+.lab-intro h1 em {
+    color: var(--accent);
+    font-family: Georgia, serif;
+    font-weight: 400;
+}
+
+.lab-intro p {
+    max-width: 530px;
+    color: #606553;
+    font-size: 1.1rem;
+    line-height: 1.7;
+}
+
+.lab-process {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.lab-process span {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    font: 12px monospace;
+    transition: transform 220ms var(--spring);
+}
+
+.lab-process span:hover {
+    transform: translateY(-4px) rotate(-2deg);
+}
+
+/* The video input feels like a sheet on the desk */
+[data-testid="stForm"] {
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    border-radius: 18px;
+    padding: 26px;
+    box-shadow: 6px 6px 0 #242820;
+}
+
+[data-testid="stTextInput"] input {
+    border-radius: 10px;
+}
+
+/* Tactile buttons */
+[data-testid="stButton"] button,
+[data-testid="stFormSubmitButton"] button {
+    border: 1px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition:
+        transform 220ms var(--spring),
+        box-shadow 220ms var(--spring);
+}
+
+[data-testid="stButton"] button:hover,
+[data-testid="stFormSubmitButton"] button:hover {
+    transform: translate(-2px, -3px);
+    box-shadow: 5px 6px 0 var(--ink);
+}
+
+[data-testid="stButton"] button:active,
+[data-testid="stFormSubmitButton"] button:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--ink);
+}
+
+button[kind="primary"] {
+    background: var(--accent);
+    color: white;
+}
+
+button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 5px;
+}
+
+/* Revision card */
+.st-key-revision_card {
+    background: #fff4c2;
+    border: 1px solid #b8a45b;
+    border-radius: 16px;
+    padding: 28px;
+    min-height: 200px;
+    box-shadow: 5px 7px 0 #242820;
+    transition:
+        transform 300ms var(--spring),
+        box-shadow 300ms var(--spring);
+}
+
+.st-key-revision_card:hover {
+    transform: translateY(-5px) rotate(-0.6deg);
+    box-shadow: 7px 12px 0 #242820;
+}
+
+/* Usage receipts */
+[data-testid="stMetric"] {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+[data-testid="stExpander"] {
+    background: var(--paper);
+    border-radius: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    button,
+    .lab-process span,
+    .st-key-revision_card {
+        transform: none !important;
+    }
+}
