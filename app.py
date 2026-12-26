@@ -367,8 +367,9 @@ css = style_path.read_text(encoding="utf-8")
 theme_mode = st.context.theme.type or "light"
 if theme_mode not in ("light", "dark"):
     theme_mode = "light"
+st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
 st.markdown(
-    f'<span class="ll-theme-{theme_mode}" hidden></span><style>{css}</style>',
+    f'<span class="ll-theme-{theme_mode}" hidden></span>',
     unsafe_allow_html=True
 )
 init_state()

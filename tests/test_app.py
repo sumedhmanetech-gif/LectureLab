@@ -59,6 +59,13 @@ class AppFlowTest(unittest.TestCase):
         self.assert_no_crash()
         self.assertEqual(self.app.session_state["notes"]["title"], "Python Lists")
 
+    def test_css_is_in_a_standalone_style_block(self):
+        style_blocks = [item.value for item in self.app.markdown if "--ink:" in item.value]
+        self.assertEqual(len(style_blocks), 1)
+        self.assertTrue(style_blocks[0].startswith("<style>"))
+        self.assertTrue(style_blocks[0].endswith("</style>"))
+        self.assertTrue(any('class="ll-theme-' in item.value for item in self.app.markdown))
+
     def test_invalid_url_never_calls_ai(self):
         self.app.text_input(key="video_url").input("https://example.com/watch?v=abcdefghijk")
         button(self.app, "Build Study Kit").click().run()
