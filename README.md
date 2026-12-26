@@ -4,7 +4,7 @@
 
 LectureLab turns a public YouTube lecture into a study kit: timestamped chapter notes, revision flashcards, and a quiz graded by Python. It is built with Python, Streamlit, and the Google GenAI SDK.
 
-**Live app:** Not deployed yet. Run locally using the instructions below.
+**Live app:** [lecturelab-sumedh.streamlit.app](https://lecturelab-sumedh.streamlit.app/)
 
 ## What you can do
 
@@ -16,7 +16,7 @@ LectureLab turns a public YouTube lecture into a study kit: timestamped chapter 
 - Inspect each API attempt, its outcome, reported token usage, and request duration.
 - Start a new video to clear the current study kit.
 
-The interface uses warm paper colours, a notebook grid, tactile buttons, and a custom logo. The animated card supports keyboard activation and reduced-motion preferences. Thumbnail images come from YouTube and show the lecture, rather than a unique image for every question.
+The interface uses a notebook grid, tactile buttons, and a custom logo. Choose Light, Dark, or System from **⋮ → Settings → Theme**. Light mode uses warm paper; dark mode uses charcoal and muted green. Flashcards follow the selected appearance, and switching appearance reuses the existing study kit without another AI call. The animated card supports keyboard activation and reduced-motion preferences. Thumbnail images come from YouTube and show the lecture, rather than a unique image for every question.
 
 ## Run locally
 
@@ -99,7 +99,7 @@ python test_connection.py
 1. Push this repository to your GitHub account.
 2. Create a Streamlit Community Cloud app using this repository, branch `main`, and entrypoint `app.py`.
 3. In the app's Secrets settings, add `GEMINI_API_KEY = "your_key_here"`.
-4. Deploy, test a public lecture, then replace the Live app status at the top of this README with the actual URL.
+4. Deploy and test a public lecture. This repository is currently linked to the live app above.
 
 No `.env` file needs to be uploaded to GitHub. The client reads Streamlit Secrets when no environment key is configured. A public deployment uses the owner's API quota; keep an eye on usage and access settings.
 

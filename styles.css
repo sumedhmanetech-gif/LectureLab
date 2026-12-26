@@ -1,26 +1,52 @@
+/* Colours follow Streamlit's selected Light/Dark/System appearance. */
 :root {
     --ink: #242820;
     --paper: #fffdf7;
-    --accent: #d95532;
+    --accent: #c04727;
+    --accent-text: #b83b1e;
     --line: #d8d5c8;
+    --surface: #f6f3eb;
+    --sidebar: #ede9de;
+    --muted: #606553;
+    --grid: #454a3210;
+    --label: #e2ebc8;
+    --shadow: #242820;
+    --card: #fff4c2;
+    --card-line: #b8a45b;
     --spring: cubic-bezier(.22, 1.3, .36, 1);
+}
+
+:root:has(.ll-theme-dark) {
+    --ink: #f2efe4;
+    --paper: #232a24;
+    --accent-text: #ffad8f;
+    --line: #465144;
+    --surface: #171c18;
+    --sidebar: #1c231e;
+    --muted: #c0c8b9;
+    --grid: #dbe5d011;
+    --label: #344729;
+    --shadow: #0a0e0b;
+    --card: #343024;
+    --card-line: #8c7a45;
 }
 
 /* A faint notebook grid */
 .stApp {
-    background-color: #f6f3eb;
+    background-color: var(--surface);
+    color: var(--ink);
     background-image:
-        linear-gradient(#454a3210 1px, transparent 1px),
-        linear-gradient(90deg, #454a3210 1px, transparent 1px);
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
     background-size: 32px 32px;
 }
 
 [data-testid="stHeader"] {
-    background: #f6f3ebed;
+    background: var(--surface);
 }
 
 [data-testid="stSidebar"] {
-    background: #ede9de;
+    background: var(--sidebar);
     border-right: 1px solid var(--line);
 }
 
@@ -43,7 +69,8 @@ h1, h2, h3 {
     border-radius: 6px;
     font: 700 11px monospace;
     letter-spacing: .12em;
-    background: #e2ebc8;
+    background: var(--label);
+    color: var(--ink);
 }
 
 .lab-intro h1 {
@@ -53,14 +80,14 @@ h1, h2, h3 {
 }
 
 .lab-intro h1 em {
-    color: var(--accent);
+    color: var(--accent-text);
     font-family: Georgia, serif;
     font-weight: 400;
 }
 
 .lab-intro p {
     max-width: 530px;
-    color: #606553;
+    color: var(--muted);
     font-size: 1.1rem;
     line-height: 1.7;
 }
@@ -91,7 +118,7 @@ h1, h2, h3 {
     border: 1px solid var(--ink);
     border-radius: 18px;
     padding: 26px;
-    box-shadow: 6px 6px 0 #242820;
+    box-shadow: 6px 6px 0 var(--shadow);
 }
 
 [data-testid="stTextInput"] input {
@@ -103,7 +130,7 @@ h1, h2, h3 {
 [data-testid="stFormSubmitButton"] button {
     border: 1px solid var(--ink);
     border-radius: 10px;
-    box-shadow: 3px 3px 0 var(--ink);
+    box-shadow: 3px 3px 0 var(--shadow);
     transition:
         transform 220ms var(--spring),
         box-shadow 220ms var(--spring);
@@ -112,13 +139,13 @@ h1, h2, h3 {
 [data-testid="stButton"] button:hover,
 [data-testid="stFormSubmitButton"] button:hover {
     transform: translate(-2px, -3px);
-    box-shadow: 5px 6px 0 var(--ink);
+    box-shadow: 5px 6px 0 var(--shadow);
 }
 
 [data-testid="stButton"] button:active,
 [data-testid="stFormSubmitButton"] button:active {
     transform: translate(3px, 3px);
-    box-shadow: 0 0 0 var(--ink);
+    box-shadow: 0 0 0 var(--shadow);
 }
 
 button[kind="primary"] {
@@ -133,12 +160,12 @@ button:focus-visible {
 
 /* Revision card */
 .st-key-revision_card {
-    background: #fff4c2;
-    border: 1px solid #b8a45b;
+    background: var(--card);
+    border: 1px solid var(--card-line);
     border-radius: 16px;
     padding: 28px;
     min-height: 200px;
-    box-shadow: 5px 7px 0 #242820;
+    box-shadow: 5px 7px 0 var(--shadow);
     transition:
         transform 300ms var(--spring),
         box-shadow 300ms var(--spring);
@@ -146,7 +173,7 @@ button:focus-visible {
 
 .st-key-revision_card:hover {
     transform: translateY(-5px) rotate(-0.6deg);
-    box-shadow: 7px 12px 0 #242820;
+    box-shadow: 7px 12px 0 var(--shadow);
 }
 
 /* Usage receipts */
@@ -176,4 +203,10 @@ button:focus-visible {
     .st-key-revision_card {
         transform: none !important;
     }
+}
+/* Preserve the original dark-ink logo's contrast in either appearance. */
+[data-testid="stSidebar"] [data-testid="stImage"] {
+    background: #f6f3eb;
+    border-radius: 14px;
+    padding: 10px;
 }

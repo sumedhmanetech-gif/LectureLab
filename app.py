@@ -148,7 +148,8 @@ def show_flashcards_tab(client, count, language):
         position=position,
         total=len(cards),
         video_id=youtube_id(st.session_state.link),
-        title=st.session_state.notes["title"]
+        title=st.session_state.notes["title"],
+        theme=st.context.theme.type or "light"
     )
 
     st.progress(
@@ -363,7 +364,13 @@ st.set_page_config(
 )
 style_path = Path(__file__).with_name("styles.css")
 css = style_path.read_text(encoding="utf-8")
-st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
+theme_mode = st.context.theme.type or "light"
+if theme_mode not in ("light", "dark"):
+    theme_mode = "light"
+st.markdown(
+    f'<span class="ll-theme-{theme_mode}" hidden></span><style>{css}</style>',
+    unsafe_allow_html=True
+)
 init_state()
 
 try:
@@ -378,6 +385,8 @@ with st.sidebar:
         st.image(str(logo_path), width=220)
     else:
         st.title("🎓 LectureLab")
+
+    st.caption("Appearance: ⋮ → Settings → Theme → Light, Dark, or System")
 
     language = st.selectbox(
         "Language",
