@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 from google import genai
 
 from config import (
-    MODEL, NOTES_PROMPT, NOTES_SCHEMA, FLASHCARD_PROMPT, FLASHCARD_SCHEMA,
+    MODEL, FALLBACK_MODEL, NOTES_PROMPT, NOTES_SCHEMA, FLASHCARD_PROMPT, FLASHCARD_SCHEMA,
     QUIZ_PROMPT, QUIZ_SCHEMA,
 )
 
@@ -69,24 +69,29 @@ def _validate_shape(value, schema, path="response"):
 
 
 def call_gemini(client, contents, log, step, schema=None):
-    """Log every attempt; never automatically resend a video on failure."""
+    """Use one alternate model on overload; never loop or retry quota/auth errors."""
     if client is None:
         raise ValueError("API key missing")
-    request = {"model": MODEL, "input": contents}
+    request = {"input": contents}
+    models = list(dict.fromkeys([MODEL, FALLBACK_MODEL]))
+    # Per-session circuit breaker: avoid a recently overloaded model for a minute.
+    busy = {row.get("model") for row in log if row.get("status") == "busy"
+            and time.time() - row.get("timestamp", 0) < 60}
+    models.sort(key=lambda model: model in busy)
     if schema is not None:
         request["response_format"] = {
             "type": "text", "mime_type": "application/json", "schema": schema,
         }
-    attempts = 1 if step == "notes" else 2
-    for attempt in range(attempts):
+    for attempt, model in enumerate(models):
         start = time.perf_counter()
         record = {
             "step": step, "seconds": 0.0, "input_tokens": 0, "output_tokens": 0,
             "status": "request_error", "tokens_known": False,
+            "model": model, "timestamp": time.time(),
         }
         try:
             interaction = client.interactions.create(
-                **request, timeout=180 if step == "notes" else 45,
+                **request, model=model, timeout=180 if step == "notes" else 60 if step == "course_section" else 45,
             )
             usage = getattr(interaction, "usage", None)
             if usage is not None:
@@ -113,13 +118,17 @@ def call_gemini(client, contents, log, step, schema=None):
             status = getattr(error, "status_code", None)
             if status is None:
                 status = getattr(error, "code", None)
-            retry = str(status) == "503" and attempt < attempts - 1
+            is_busy = str(status) in ("500", "502", "503", "504")
+            is_timeout = "timeout" in type(error).__name__.lower()
+            if is_busy:
+                record["status"] = "busy"
+            retry = (is_busy or (is_timeout and step != "notes")) and attempt < len(models) - 1
             if not retry:
                 raise
         finally:
             record["seconds"] = round(time.perf_counter() - start, 2)
             log.append(record)
-        time.sleep(3)
+        time.sleep(1)
 
 
 def extract_notes(client, youtube_link, level, language, log):

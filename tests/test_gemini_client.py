@@ -71,17 +71,40 @@ class GeminiClientTest(unittest.TestCase):
         with patch.object(gc.time, "sleep") as sleep:
             self.assertEqual(gc.call_gemini(client, "Hello", log, "explanation"), "READY")
         self.assertEqual(client.interactions.create.call_count, 2)
-        sleep.assert_called_once_with(3)
-        self.assertEqual([row["status"] for row in log], ["request_error", "success"])
+        sleep.assert_called_once_with(1)
+        self.assertEqual([row["status"] for row in log], ["busy", "success"])
         self.assertFalse(log[-1]["tokens_known"])
 
-    def test_video_failure_is_not_retried(self):
-        client = client_for(BusyError("busy"))
+    def test_busy_video_switches_model_but_timeout_does_not_repeat_video(self):
+        client = client_for(BusyError("busy"), response(NOTES))
         log = []
-        with self.assertRaises(BusyError):
-            gc.call_gemini(client, [], log, "notes", NOTES_SCHEMA)
+        with patch.object(gc.time, "sleep"):
+            self.assertEqual(gc.call_gemini(client, [], log, "notes", NOTES_SCHEMA), NOTES)
+        self.assertEqual([c.kwargs["model"] for c in client.interactions.create.call_args_list], [gc.MODEL,gc.FALLBACK_MODEL])
+        client = client_for(TimeoutError("timed out"))
+        with self.assertRaises(TimeoutError):
+            gc.call_gemini(client, [], [], "notes", NOTES_SCHEMA)
         self.assertEqual(client.interactions.create.call_count, 1)
-        self.assertEqual(len(log), 1)
+
+    def test_auth_quota_and_bad_content_do_not_switch_models(self):
+        for code in (400,401,403,429):
+            error = Exception('rejected')
+            error.status_code = code
+            client = client_for(error)
+            with self.assertRaises(Exception): gc.call_gemini(client,'hello',[],'explanation')
+            self.assertEqual(client.interactions.create.call_count,1)
+
+    def test_busy_model_is_skipped_during_session_cooldown(self):
+        log = [{'model':gc.MODEL,'status':'busy','timestamp':gc.time.time()}]
+        client = client_for(SimpleNamespace(output_text='ok',usage=None))
+        self.assertEqual(gc.call_gemini(client,'hi',log,'explanation'),'ok')
+        self.assertEqual(client.interactions.create.call_args.kwargs['model'],gc.FALLBACK_MODEL)
+
+    def test_text_timeout_switches_model_once(self):
+        client = client_for(TimeoutError(),SimpleNamespace(output_text='ok',usage=None))
+        with patch.object(gc.time,'sleep'):
+            self.assertEqual(gc.call_gemini(client,'hi',[],'course_section'),'ok')
+        self.assertEqual(client.interactions.create.call_count,2)
 
     def test_retry_exhaustion_is_bounded(self):
         client = client_for(BusyError("busy"), BusyError("busy"))

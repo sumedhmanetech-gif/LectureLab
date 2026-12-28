@@ -51,3 +51,46 @@ class CourseTests(unittest.TestCase):
             app.radio[0].set_value('Long course').run()
             self.assertEqual(len(app.exception),0)
             self.assertTrue(any('Long lectures' in t.value for t in app.title))
+
+    def test_vtt_without_blank_lines_preserves_cues_and_code(self):
+        cues = parse_transcript('WEBVTT\n\n00:00.125 --> 00:01.000\nif a < b and b > c\n00:01.000 --> 00:02.000\n<b>Python</b>')
+        self.assertEqual(len(cues),2)
+        self.assertEqual(cues[0]['start'],0.125)
+        self.assertEqual(cues[0]['text'],'if a < b and b > c')
+        self.assertEqual(cues[1]['text'],'Python')
+        self.assertEqual(parse_transcript('WEBVTT\n'),[])
+
+    def test_restore_rejects_empty_and_nonfinite_sources(self):
+        c=self.course();add_transcript(c,'Test','',parse_transcript('Python'))
+        c['videos'][0]['sections'][0]['source'][0]['start']=float('nan')
+        with self.assertRaises(ValueError):restore(json.dumps(c))
+        c['videos'][0]['sections'][0]['source']=[]
+        with self.assertRaises(ValueError):restore(json.dumps(c))
+
+    def test_context_is_bounded_and_first_section_has_no_self_context(self):
+        c=self.course();add_transcript(c,'Python','',parse_transcript('x'*30000))
+        v=c['videos'][0];v['sections'][0]['notes']='LONG_CONTEXT'*1000
+        with patch('course.call_gemini',return_value='notes') as call:
+            process_section(object(),c,v,v['sections'][1])
+        self.assertLess(len(call.call_args.args[1]),18000)
+
+    def test_course_reader_renders_only_selected_notes_and_keeps_failure(self):
+        from pathlib import Path
+        from streamlit.testing.v1 import AppTest
+        c=self.course();add_transcript(c,'Python','https://youtu.be/abcdefghijk',parse_transcript('x'*30000))
+        c['videos'][0]['sections'][0]['notes']='UNIQUE_FIRST_READY'
+        c['videos'][0]['sections'][1]['notes']='UNIQUE_SECOND_READY'
+        c['videos'][0]['sections'][2]['error']='Previous request failed'
+        with patch('gemini_client.get_client',return_value=object()):
+            app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py')).run()
+            app.session_state['course']=c
+            app.radio[0].set_value('Long course').run()
+            self.assertEqual(len(app.exception),0)
+            rendered=' '.join(x.value for x in app.markdown)
+            self.assertIn('UNIQUE_FIRST_READY',rendered)
+            self.assertNotIn('UNIQUE_SECOND_READY',rendered)
+            with patch('course_ui.process_section',side_effect=TimeoutError('timed out')):
+                next(b for b in app.button if b.label=='Continue building').click().run()
+            self.assertEqual(len(app.exception),0)
+            self.assertEqual(app.session_state['course']['videos'][0]['sections'][0]['notes'],'UNIQUE_FIRST_READY')
+            self.assertIsNotNone(app.session_state['course']['videos'][0]['sections'][2]['error'])

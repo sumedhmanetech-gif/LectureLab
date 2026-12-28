@@ -1,4 +1,6 @@
 MODEL = "gemini-3.5-flash-lite"
+# One backup request at most; both support text, video and structured output.
+FALLBACK_MODEL = "gemini-3.6-flash"
 
 LANGUAGES = ["English", "Hindi", "Hinglish"]
 

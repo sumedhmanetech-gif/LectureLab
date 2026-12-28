@@ -388,28 +388,30 @@ with st.sidebar:
         st.title("🎓 LectureLab")
 
     st.caption("Appearance: ⋮ → Theme → Light, Dark, or System")
+    workspace = st.radio("Workspace", ["Quick study", "Long course"])
 
     language = st.selectbox(
         "Language",
         LANGUAGES,
-        disabled=st.session_state.notes is not None
+        disabled=workspace == "Quick study" and st.session_state.notes is not None
     )
 
     level = st.selectbox(
         "Level",
         LEVELS,
-        disabled=st.session_state.notes is not None
+        disabled=workspace == "Quick study" and st.session_state.notes is not None
     )
 
-    card_count = st.slider("Flashcards", 5, 20, 10, disabled=st.session_state.cards is not None)
-    quiz_count = st.slider("Quiz questions", 3, 15, 5, disabled=bool(st.session_state.quiz))
+    if workspace == "Quick study":
+        card_count = st.slider("Flashcards", 5, 20, 10, disabled=st.session_state.cards is not None)
+        quiz_count = st.slider("Quiz questions", 3, 15, 5, disabled=bool(st.session_state.quiz))
 
-    if st.button("New video"):
-        reset_state()
+        if st.button("New video"):
+            reset_state()
 
-    st.caption("Choose counts before generating cards or a quiz.")
+        st.caption("Choose counts before generating cards or a quiz.")
 
-workspace = st.sidebar.radio("Workspace", ["Quick study", "Long course"])
+
 if workspace == "Long course":
     from course_ui import show_course
     show_course(client, language, level)

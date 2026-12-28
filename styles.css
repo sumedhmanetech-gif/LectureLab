@@ -213,3 +213,21 @@ button:focus-visible {
     border-radius: 14px;
     padding: 10px;
 }
+
+/* One readable font across course and quick-study workspaces. */
+.stApp, .stApp h1, .stApp h2, .stApp h3, .stApp p,
+.stApp button, .stApp input, .stApp textarea, .stApp select,
+.lab-intro h1 em, .lab-label, .lab-process span {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+.lab-intro h1 em { font-style: normal; font-weight: 650; }
+h1, h2, h3 { letter-spacing: -0.025em; }
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li { line-height: 1.75; }
+[data-testid="stCode"] pre, [data-testid="stCode"] code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+@media (max-width: 640px) {
+    [data-testid="stForm"] { padding: 16px; box-shadow: 3px 3px 0 var(--shadow); }
+    [data-testid="stMetric"] { padding: 12px; }
+}
